@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar color="transparent">
+    <ion-buttons slot="start">
+      <ion-button fill="clear" color="light" (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title color="light" class="header-title">Media Albums</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="media-albums-screen" fullscreen>
+  <div class="header-spacer"></div>
+  
+  <!-- Media Albums Section -->
+  <div class="game-section">
+    <div class="section-header-text">
+      <h2>📸 Media Albums</h2>
+      <p>Photos and videos collection</p>
+    </div>
+
+    <div class="game-grid media-albums">
+      <div class="game-card memory-game" routerLink="/photo-memories">
+        <div class="card-glow"></div>
+        <div class="game-icon">📷</div>
+        <h3>Photo Memories</h3>
+        <p>Browse your photo collection</p>
+        <div class="play-button">
+          <ion-icon name="play"></ion-icon>
+          Browse
+        </div>
+      </div>
+
+      <div class="game-card mini-games" routerLink="/video-memories">
+        <div class="card-glow"></div>
+        <div class="game-icon">🎬</div>
+        <h3>Video Memories</h3>
+        <p>Watch special moments</p>
+        <div class="play-button">
+          <ion-icon name="play"></ion-icon>
+          Watch
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating decorative elements -->
+  <div class="floating-elements">
+    <div class="floating-emoji emoji-1">🌟</div>
+    <div class="floating-emoji emoji-2">💫</div>
+    <div class="floating-emoji emoji-3">✨</div>
+    <div class="floating-emoji emoji-4">🎈</div>
+  </div>
+</ion-content>
