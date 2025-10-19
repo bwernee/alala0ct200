@@ -94,7 +94,8 @@ export class ObjectsPage implements OnInit, OnDestroy {
 
   // ===== Data IO (Objects only) =====
   private storageKey(): string {
-    const uid = localStorage.getItem('userId') || 'anon';
+    const user = this.firebaseService.getCurrentUser();
+    const uid = user ? user.uid : 'anon';
     return `objectsCards_${uid}`;
   }
   private getCards(): ObjectCard[] {
@@ -257,36 +258,57 @@ export class ObjectsPage implements OnInit, OnDestroy {
   // ===== Add / Delete =====
 
   async deleteCurrentCard() {
-  if (!this.currentCard) return;
+    if (!this.currentCard) return;
 
-  const alert = await this.alertCtrl.create({
-    header: 'Delete Object',
-    message: `Remove “${this.currentCard.label || 'this item'}”?`,
-    buttons: [
-      { text: 'Cancel', role: 'cancel' },
-      {
-        text: 'Delete',
-        role: 'destructive',
-        handler: () => {
-          const idx = this.currentIndex;
-          const list = this.getCards();
-          list.splice(idx, 1);
-          this.saveCards(list);
-          this.objectCards = list;
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Object',
+      message: `Remove "${this.currentCard.label || 'this item'}"?`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              // Delete from Firebase using the card ID and category
+              if (this.currentCard?.id) {
+                await this.firebaseService.deleteFlashcard(this.currentCard.id, 'objects');
+              }
 
-          if (this.objectCards.length > 0) {
-            this.setCard(Math.min(idx, this.objectCards.length - 1));
-          } else {
-            this.currentCard = null;
-            this.stopAudio();
+              // Update local state
+              const idx = this.currentIndex;
+              const list = this.getCards();
+              list.splice(idx, 1);
+              this.saveCards(list);
+              this.objectCards = list;
+
+              if (this.objectCards.length > 0) {
+                this.setCard(Math.min(idx, this.objectCards.length - 1));
+              } else {
+                this.currentCard = null;
+                this.stopAudio();
+              }
+
+              // Notify other pages that a card was deleted
+              window.dispatchEvent(new CustomEvent('card-deleted', { 
+                detail: { cardId: this.currentCard?.id, category: 'objects' } 
+              }));
+            } catch (err) {
+              console.error('Failed to delete card:', err);
+              const errorAlert = await this.alertCtrl.create({
+                header: 'Error',
+                message: 'Failed to delete object. Please try again.',
+                buttons: ['OK']
+              });
+              await errorAlert.present();
+            }
           }
         }
-      }
-    ]
-  });
+      ]
+    });
 
-  await alert.present();
-}
+    await alert.present();
+  }
 
   async editCurrentCard() {
     if (!this.currentCard) return;

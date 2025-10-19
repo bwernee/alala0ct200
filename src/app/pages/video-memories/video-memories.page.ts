@@ -10,7 +10,7 @@ import {
   ViewChildren,
   NgZone,
 } from '@angular/core';
-import { ActionSheetController, AlertController, Platform } from '@ionic/angular';
+import { ActionSheetController, AlertController, Platform, ToastController } from '@ionic/angular';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseService } from '../../services/firebase.service';
@@ -81,6 +81,7 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
     private alertCtrl: AlertController,
     private firebaseService: FirebaseService,
     private location: Location,
+    private toastCtrl: ToastController,
   ) {}
 
   /* ---------- Lifecycle ---------- */
@@ -698,5 +699,131 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
 
   goBack() {
     this.location.back();
+  }
+
+  /* ---------- Video Navigation ---------- */
+  goToPreviousVideo() {
+    if (this.selectedVideoIndex > 0) {
+      const prevIndex = this.selectedVideoIndex - 1;
+      this.openDetailView(this.videos[prevIndex], prevIndex);
+    }
+  }
+
+  goToNextVideo() {
+    if (this.selectedVideoIndex < this.videos.length - 1) {
+      const nextIndex = this.selectedVideoIndex + 1;
+      this.openDetailView(this.videos[nextIndex], nextIndex);
+    }
+  }
+
+  /* ---------- Format Duration ---------- */
+  formatDuration(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  }
+
+  /* ---------- Edit Video ---------- */
+  async editVideo(video: any) {
+    if (!video) return;
+    
+    const alert = await this.alertCtrl.create({
+      header: 'Edit Title',
+      inputs: [
+        {
+          name: 'label',
+          type: 'text',
+          placeholder: 'Video title',
+          value: video.label || ''
+        }
+      ],
+      buttons: [
+        {
+          text: 'Done',
+          handler: async (data) => {
+            try {
+              // Update video label
+              video.label = data.label;
+              
+              // Save to local storage
+              this.prepareProgress();
+              this.rebuildDisplay();
+              
+              // Update Firebase if video has an ID
+              if (video.id) {
+                await this.firebaseService.saveVideoMemory({
+                  id: video.id,
+                  title: data.label,
+                  videoURL: video.src,
+                  poster: video.poster
+                });
+              }
+              
+              await this.toast('Video updated', 'success');
+            } catch (err) {
+              console.error('Failed to update video:', err);
+              await this.toast('Failed to update video', 'danger');
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  /* ---------- Delete Video (from detail view) ---------- */
+  async deleteVideoFromDetail(video: any) {
+    if (!video) return;
+    
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Video',
+      message: `Remove "${video.label || 'this video'}"?`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              // Delete from Firebase if video has an ID
+              if (video.id) {
+                await this.firebaseService.deleteVideoMemory(video.id);
+                console.log('✅ Video deleted from Firebase:', video.id);
+              }
+
+              // Remove from local videos array
+              const videoIndex = this.videos.findIndex(v => v.id === video.id || v.src === video.src);
+              if (videoIndex >= 0) {
+                this.videos.splice(videoIndex, 1);
+                this.prepareProgress();
+                this.rebuildDisplay();
+                console.log('✅ Video removed from local array');
+              }
+
+              // Close detail view if this was the selected video
+              if (this.selectedVideo && (this.selectedVideo.id === video.id || this.selectedVideo.src === video.src)) {
+                this.closeDetailView();
+              }
+
+              await this.toast('Video deleted', 'success');
+            } catch (err) {
+              console.error('Failed to delete video:', err);
+              await this.toast('Failed to delete video', 'danger');
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  private async toast(message: string, color: 'success' | 'warning' | 'danger' | 'primary' = 'primary') {
+    const t = await this.toastCtrl.create({
+      message,
+      duration: 2000,
+      color,
+      position: 'bottom'
+    });
+    await t.present();
   }
 }

@@ -391,6 +391,8 @@ export class SettingsPage implements OnInit {
   logout() {
     localStorage.removeItem('userLoggedIn');
     localStorage.removeItem('userEmail');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userData');
     this.router.navigate(['/login']);
   }
 

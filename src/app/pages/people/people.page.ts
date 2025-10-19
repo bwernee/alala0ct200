@@ -103,7 +103,8 @@ export class PeoplePage implements OnInit, OnDestroy {
 
   // ===== Data IO =====
   private storageKey(): string {
-    const uid = localStorage.getItem('userId') || 'anon';
+    const user = this.firebaseService.getCurrentUser();
+    const uid = user ? user.uid : 'anon';
     return `peopleCards_${uid}`;
   }
   private getCards(): PeopleCard[] {

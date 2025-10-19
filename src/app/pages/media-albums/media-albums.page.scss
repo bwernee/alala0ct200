@@ -1,94 +1,65 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap');
 
-/* =========================================================
-   HEADER
-   ========================================================= */
-ion-header ion-toolbar {
-  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+/* ===== Header ===== */
+.app-header ion-toolbar {
+  --background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
   --color: #fff;
   --min-height: 64px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
 }
+.app-title { font-weight: 900; font-size: 20px; letter-spacing: .5px; }
+.icon-btn { --background: transparent; color: #fff; margin-left: 4px; }
+.icon-btn ion-icon { font-size: 22px; }
 
-ion-header ion-title { 
-  font-size: 22px; 
-  font-weight: 800; 
-  letter-spacing: .2px; 
-}
-
-.header-title {
-  font-weight: 900;
-  font-size: 20px;
-  letter-spacing: .5px;
-  color: #fff;
-}
-
-/* =========================================================
-   BASE LAYOUT & BACKGROUND
-   ========================================================= */
-.media-albums-screen {
+/* ===== Background ===== */
+.game-home-screen {
   --ion-background-color: transparent;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(135deg, #e8f2ff 0%, #f0f7ff 50%, #f8fbff 100%);
   font-family: 'Nunito', sans-serif;
 
-  min-height: auto;
-  height: auto;
-  padding: 10px;
-  padding-bottom: 150px;
-  overflow-y: visible;
+  min-height: 100%;
+  padding: 10px 10px 140px;
+  overflow: auto;
   position: relative;
 
   &::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
+    content: ''; position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
     background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
     background-size: 50px 50px;
-    z-index: -2;
-    pointer-events: none;
+    animation: float 20s ease-in-out infinite;
+    z-index: -2; pointer-events: none;
   }
-
   &::after {
-    content: '';
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    content: ''; position: fixed; inset: 0;
     background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
-    z-index: -1;
-    pointer-events: none;
+    z-index: -1; pointer-events: none;
   }
 }
 
-/* =========================================================
-   FLOATING DECOR
-   ========================================================= */
+/* Floating decor */
+.floating-elements, .floating-circles { opacity: .15; }
 .floating-elements {
-  pointer-events: none;
-  opacity: .15;
-  position: fixed; 
-  inset: 0; 
-  z-index: 0; 
-  pointer-events: none;
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  .floating-emoji { position: absolute; font-size: 24px; opacity: .7; }
+  .emoji-1 { top: 10%; left: 10%; }
+  .emoji-2 { top: 20%; right: 15%; }
+  .emoji-3 { top: 60%; left: 5%; }
+  .emoji-4 { top: 70%; right: 10%; }
+}
+.floating-circles {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: auto;
+  .floating-circle {
+    position: absolute; border-radius: 50%; opacity: .1;
+    animation: float 15s ease-in-out infinite;
+    &.circle-1 { width: 80px; height: 80px; background: rgba(255,255,255,.2); top: 20%; left: 10%; animation-delay: 0s; }
+    &.circle-2 { width: 120px; height: 120px; background: rgba(255,255,255,.15); top: 60%; right: 15%; animation-delay: 5s; }
+    &.circle-3 { width: 60px; height: 60px; background: rgba(255,255,255,.25); top: 40%; left: 80%; animation-delay: 10s; }
+  }
 }
 
-.floating-elements .floating-emoji {
-  position: absolute; 
-  font-size: 24px;
-  opacity: .7;
-}
-
-.floating-elements .emoji-1 { top: 10%; left: 10%; }
-.floating-elements .emoji-2 { top: 20%; right: 15%; }
-.floating-elements .emoji-3 { top: 60%; left: 5%; }
-.floating-elements .emoji-4 { top: 70%; right: 10%; }
-
-/* =========================================================
-   SECTIONS & HEADERS
-   ========================================================= */
+/* ===== SECTIONS & HEADERS ===== */
 .game-section {
   margin: 25px 0;
   padding: 0 10px;
@@ -109,12 +80,12 @@ ion-header ion-title {
   h2 {
     font-size: 22px; 
     font-weight: 800; 
-    color: #fff; 
+    color: #1f2937; 
     margin: 0 0 4px;
     display: flex; 
     align-items: center; 
     gap: 8px;
-    text-shadow: 0 4px 20px rgba(0,0,0,.3);
+    text-shadow: 0 2px 10px rgba(0,0,0,.1);
 
     &::after { 
       content: '✨'; 
@@ -125,16 +96,14 @@ ion-header ion-title {
 
   p { 
     font-size: 15px; 
-    color: rgba(255,255,255,.95); 
+    color: rgba(31,41,55,.8); 
     margin: 0; 
     font-weight: 400; 
-    text-shadow: 0 2px 10px rgba(0,0,0,.2); 
+    text-shadow: 0 1px 5px rgba(0,0,0,.05); 
   }
 }
 
-/* =========================================================
-   GRID & CARD
-   ========================================================= */
+/* ===== GRID & CARD ===== */
 .game-grid {
   display: grid;
   gap: 14px;
@@ -169,7 +138,7 @@ ion-header ion-title {
   content: '';
   position: absolute; 
   inset: -2px;
-  background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+  background: linear-gradient(45deg, #a8c8ec, #b8d4f0, #c8e0f4, #d8ecf8, #e8f2fc);
   border-radius: 22px; 
   opacity: 0; 
   z-index: -1;
@@ -212,7 +181,7 @@ ion-header ion-title {
 }
 
 .game-card .play-button {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #8b9dc3, #9bb5d1);
   color: #fff; 
   padding: 10px 14px; 
   border-radius: 24px;
@@ -223,7 +192,7 @@ ion-header ion-title {
   justify-content: center; 
   gap: 4px;
   margin-top: auto;
-  box-shadow: 0 6px 18px rgba(102,126,234,.45);
+  box-shadow: 0 6px 18px rgba(139,157,195,.45);
 }
 
 .game-card .play-button ion-icon { 
@@ -232,32 +201,10 @@ ion-header ion-title {
 
 .game-card:hover .play-button { 
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(102,126,234,.6);
+  box-shadow: 0 8px 25px rgba(139,157,195,.6);
 }
 
-/* =========================================================
-   GENERIC / GLOBAL
-   ========================================================= */
-ion-content { 
-  --padding-bottom: 100px; 
-  --overflow: auto; 
-  height: auto; 
-}
-
-* { 
-  overflow-x: visible; 
-}
-
-/* Focus rings */
-.game-card:focus-visible {
-  outline: 3px solid #f093fb;
-  outline-offset: 3px;
-  border-radius: 16px;
-}
-
-/* =========================================================
-   ANIMATIONS
-   ========================================================= */
+/* ===== ANIMATIONS ===== */
 @keyframes slideInLeft {
   from {
     opacity: 0;
@@ -274,9 +221,13 @@ ion-content {
   50% { opacity: 0.7; transform: scale(1.2); }
 }
 
-/* =========================================================
-   ACCESSIBILITY: REDUCED MOTION
-   ========================================================= */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-20px) rotate(120deg); }
+  66% { transform: translateY(10px) rotate(240deg); }
+}
+
+/* ===== ACCESSIBILITY: REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
   .floating-elements *, 
   .game-card,
@@ -285,22 +236,15 @@ ion-content {
   }
 }
 
-/* =========================================================
-   MOBILE TUNING
-   ========================================================= */
+/* ===== MOBILE TUNING ===== */
 @media (max-width: 480px) {
-  .media-albums-screen { 
+  .game-home-screen { 
     padding: 8px; 
     padding-bottom: 180px; 
     min-height: auto; 
     height: auto; 
   }
   
-  ion-content { 
-    --padding-bottom: 120px; 
-    height: auto; 
-  }
-
   .game-grid.media-albums { 
     grid-template-columns: repeat(2, 1fr); 
     gap: 12px; 
@@ -328,11 +272,9 @@ ion-content {
   }
 }
 
-/* =========================================================
-   EXTRA-SMALL
-   ========================================================= */
+/* ===== EXTRA-SMALL ===== */
 @media (max-width: 360px) {
-  .media-albums-screen { 
+  .game-home-screen { 
     padding: 6px; 
     padding-bottom: 200px; 
   }

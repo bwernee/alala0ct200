@@ -105,16 +105,34 @@ export class MemoryCategoriesPage implements OnInit, OnDestroy {
 
     const alert = await this.alertCtrl.create({
       header: 'Remove Category',
-      message: `Remove "${cat.name}"? This only removes the category (your media remains).`,
+      message: `Remove "${cat.name}"? This will delete the category and all its flashcards.`,
       buttons: [
         { text: 'Cancel', role: 'cancel' },
         {
           text: 'Remove',
           role: 'destructive',
-          handler: () => {
-            this.userCategories = this.userCategories.filter(c => c.id !== cat.id);
-            this.saveCategories();
-            this.presentToast('Category removed', 'success');
+          handler: async () => {
+            try {
+              // Delete all flashcards from this category in Firebase
+              await this.firebaseService.deleteFlashcardsByCategory(cat.name);
+              console.log('✅ Flashcards deleted from Firebase for category:', cat.name);
+
+              // Remove category from local storage
+              this.userCategories = this.userCategories.filter(c => c.id !== cat.id);
+              this.saveCategories();
+
+              // Clean up local flashcard storage for this category
+              const user = this.firebaseService.getCurrentUser();
+              const uid = user ? user.uid : 'anon';
+              const cardsKey = `alala_cards_${cat.id}_${uid}`;
+              localStorage.removeItem(cardsKey);
+              console.log('✅ Local flashcard storage cleaned for category:', cat.id);
+
+              this.presentToast('Category and flashcards removed', 'success');
+            } catch (err) {
+              console.error('Failed to delete category:', err);
+              this.presentToast('Failed to remove category. Please try again.', 'danger');
+            }
           }
         }
       ]

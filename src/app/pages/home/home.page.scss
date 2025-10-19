@@ -241,6 +241,88 @@ ion-header ion-title { font-size: 22px; font-weight: 800; letter-spacing: .2px; 
 }
 .game-section:last-child { margin-bottom: 80px; }
 
+/* New Layout Styles */
+.side-by-side-container {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.half-section {
+  flex: 1;
+  min-width: 0; /* Prevents flex items from overflowing */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.half-section .section-header-text {
+  text-align: center !important;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.half-section .section-header-text h2 {
+  justify-content: center !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.half-section .section-header-text p {
+  text-align: center !important;
+}
+
+.half-section .memory-categories-button-container,
+.half-section .media-albums-button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.half-section .memory-categories-card,
+.half-section .media-albums-card {
+  width: 100%;
+  max-width: 300px;
+  min-height: 200px;
+  margin: 0 auto;
+}
+
+.centered-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.centered-container .section-header-text {
+  text-align: center !important;
+  width: 100%;
+}
+
+.centered-container .section-header-text h2 {
+  justify-content: center !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.centered-container .section-header-text p {
+  text-align: center !important;
+}
+
+.top-row-section {
+  margin-bottom: 20px;
+}
+
+.bottom-row-section {
+  margin-top: 20px;
+}
+
 .section-title-row {
   display: flex; align-items: center; gap: 8px;
 }
@@ -816,11 +898,86 @@ ion-content { --padding-bottom: 100px; --overflow: auto; height: auto; }
 }
 
 /* =========================================================
+   MEDIUM SCREENS (New)
+   ========================================================= */
+@media (max-width: 600px) and (min-width: 361px) {
+  .side-by-side-container {
+    gap: 12px;
+  }
+  
+  .half-section {
+    min-width: 0;
+  }
+}
+
+/* =========================================================
+   TABLET RESPONSIVE (New)
+   ========================================================= */
+@media (max-width: 768px) and (min-width: 481px) {
+  .side-by-side-container {
+    gap: 12px;
+  }
+  
+  .centered-container {
+    max-width: 350px;
+  }
+}
+
+/* =========================================================
    MOBILE TUNING (Kept)
    ========================================================= */
-@media (max-width: 480px) {
+@media (max-width: 360px) {
   .game-home-screen { padding: 8px; padding-bottom: 180px; min-height: auto; height: auto; }
   ion-content { --padding-bottom: 120px; height: auto; }
+
+  /* Responsive layout for side-by-side sections - only stack on very small screens */
+  .side-by-side-container {
+    flex-direction: column;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .half-section {
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .half-section .memory-categories-card,
+  .half-section .media-albums-card {
+    max-width: 100%;
+    min-height: 180px;
+  }
+
+  .half-section .section-header-text {
+    text-align: center !important;
+  }
+
+  .half-section .section-header-text h2 {
+    justify-content: center !important;
+    display: flex !important;
+  }
+
+  .half-section .section-header-text p {
+    text-align: center !important;
+  }
+
+  .centered-container .section-header-text {
+    text-align: center !important;
+  }
+
+  .centered-container .section-header-text h2 {
+    justify-content: center !important;
+    display: flex !important;
+  }
+
+  .centered-container .section-header-text p {
+    text-align: center !important;
+  }
+
+  .centered-container {
+    max-width: 100%;
+  }
 
   .game-grid.memory-categories,
   .game-grid.media-albums,
@@ -837,14 +994,6 @@ ion-content { --padding-bottom: 100px; --overflow: auto; height: auto; }
   .tab-footer .tab-nav .tab-item.center-home .home-circle {
     width: 62px; height: 62px; border: 2px solid #1a1a2e; margin-top: -12px;
   }
-}
-
-/* =========================================================
-   EXTRA-SMALL (Kept)
-   ========================================================= */
-@media (max-width: 360px) {
-  .game-home-screen { padding: 6px; padding-bottom: 200px; }
-  .game-section:last-child { margin-bottom: 120px; }
 }
 
 /* Force Patient/Standard mode + Settings button text and icons white */

@@ -21,6 +21,8 @@ interface GameCard {
   id?: string;
   label: string;     // still used as the photo's name/caption/alt
   image: string;
+  audio?: string | null;
+  duration?: number;
   category: Category; // used for the quiz answer (normalized)
 }
 
@@ -288,6 +290,8 @@ export class CategoryMatchPage implements OnInit, OnDestroy {
           id: r.id,
           label,
           image,
+          audio: r.audio || null,
+          duration: r.duration || 0,
           category: norm
         });
       }
@@ -389,7 +393,7 @@ export class CategoryMatchPage implements OnInit, OnDestroy {
     }
   }
 
-  private async endGame() {
+  async endGame() {
   const sessionData = {
     category: 'category-match',
     totalQuestions: this.totalQuestions,
@@ -435,6 +439,10 @@ export class CategoryMatchPage implements OnInit, OnDestroy {
 
   playAgain() {
     this.setupNewRun();
+  }
+
+  goBack() {
+    this.router.navigate(['/home']);
   }
 
   // --------- Progress helpers ---------
@@ -509,7 +517,8 @@ export class CategoryMatchPage implements OnInit, OnDestroy {
 
   private cacheGameCardsLocally(cards: GameCard[]) {
     try {
-      const uid = localStorage.getItem('userId') || 'anon';
+      const user = this.firebaseService.getCurrentUser();
+      const uid = user ? user.uid : 'anon';
       const cacheKey = `categoryMatchCache_${uid}`;
       localStorage.setItem(cacheKey, JSON.stringify(cards));
     } catch (e) {

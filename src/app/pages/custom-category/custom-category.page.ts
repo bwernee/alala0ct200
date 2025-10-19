@@ -197,25 +197,61 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
     await alert.present();
   }
 
-  deleteCurrentCard() {
+  async deleteCurrentCard() {
     if (!this.currentCard) return;
 
-    const raw = this.getRawCards();
-    const idxInRaw = raw.findIndex(r => r.id === this.currentCard!.id);
-    if (idxInRaw >= 0) {
-      raw.splice(idxInRaw, 1);
-      this.saveRawCards(raw);
-    }
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Memory',
+      message: `Remove "${this.currentCard.label || 'this memory'}"?`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              // Delete from Firebase using the card ID and category
+              if (this.currentCard?.id) {
+                await this.firebaseService.deleteFlashcard(this.currentCard.id, this.id);
+              }
 
-    // Refresh view
-    const prevIndex = this.currentIndex;
-    this.loadDisplayCards();
-    if (this.displayCards.length > 0) {
-      this.setCard(Math.min(prevIndex, this.displayCards.length - 1));
-    } else {
-      this.currentCard = null;
-      this.stopAudio();
-    }
+              // Update local state
+              const raw = this.getRawCards();
+              const idxInRaw = raw.findIndex(r => r.id === this.currentCard!.id);
+              if (idxInRaw >= 0) {
+                raw.splice(idxInRaw, 1);
+                this.saveRawCards(raw);
+              }
+
+              // Refresh view
+              const prevIndex = this.currentIndex;
+              this.loadDisplayCards();
+              if (this.displayCards.length > 0) {
+                this.setCard(Math.min(prevIndex, this.displayCards.length - 1));
+              } else {
+                this.currentCard = null;
+                this.stopAudio();
+              }
+
+              // Notify other pages that a card was deleted
+              window.dispatchEvent(new CustomEvent('card-deleted', { 
+                detail: { cardId: this.currentCard?.id, category: this.id } 
+              }));
+            } catch (err) {
+              console.error('Failed to delete card:', err);
+              const errorAlert = await this.alertCtrl.create({
+                header: 'Error',
+                message: 'Failed to delete memory. Please try again.',
+                buttons: ['OK']
+              });
+              await errorAlert.present();
+            }
+          }
+        }
+      ]
+    });
+
+    await alert.present();
   }
 
   async editCurrentCard() {

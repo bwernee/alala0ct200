@@ -44,23 +44,6 @@
     <div class="floating-emoji emoji-4">🌟</div>
   </div>
 
-  <!-- Patient Mode Card (only show when NOT in patient mode) -->
-  <div class="patient-mode-section" *ngIf="!isPatientMode">
-    <div class="patient-mode-card">
-      <div class="mode-info">
-        <div class="mode-icon">
-          <ion-icon name="person-circle" color="primary"></ion-icon>
-        </div>
-        <div class="mode-text">
-          <h3>Patient Mode Available</h3>
-          <p>Simplified interface for memory care</p>
-        </div>
-      </div>
-      <ion-button color="primary" size="small" (click)="enablePatientMode()">
-        Enable
-      </ion-button>
-    </div>
-  </div>
 
   <!-- Profile Header -->
 <div class="game-header">
@@ -97,7 +80,7 @@
           <div class="stat-icon">📚</div>
           <div class="stat-info">
             <span class="stat-number">{{ todayStats.cardsToday }}</span>
-            <span class="stat-label">Cards Today</span>
+            <span class="stat-label">Cards</span>
           </div>
         </div>
         <div class="summary-stat">
@@ -115,64 +98,65 @@
     </div>
   </div>
 
-  <!-- Memory Categories Section -->
-  <div class="game-section">
-    <div class="section-header-text">
-      <h2>🧠 Memory Categories</h2>
-      <p>Explore your personal memories</p>
-    </div>
+  <!-- Top Row: Memory Categories and Media Albums Side by Side -->
+  <div class="game-section top-row-section">
+    <div class="side-by-side-container">
+      <!-- Memory Categories -->
+      <div class="half-section">
+        <div class="section-header-text">
+        
+        </div>
+        <div class="memory-categories-button-container">
+          <div class="memory-categories-card" routerLink="/memory-categories">
+            <div class="card-glow"></div>
+            <div class="memory-categories-icon">🧠</div>
+            <h3>Memory Categories</h3>
+            <p>People, Places, Objects</p>
+            <div class="play-button">
+              <ion-icon name="play"></ion-icon>
+              Explore
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div class="memory-categories-button-container">
-      <div class="memory-categories-card" routerLink="/memory-categories">
-        <div class="card-glow"></div>
-        <div class="memory-categories-icon">🧠</div>
-        <h3>Memory Categories</h3>
-        <p>People, Places, Objects & More</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          Explore
+      <!-- Media Albums -->
+      <div class="half-section">
+        <div class="section-header-text">
+
+        </div>
+        <div class="media-albums-button-container">
+          <div class="media-albums-card" routerLink="/media-albums">
+            <div class="card-glow"></div>
+            <div class="media-albums-icon">📸</div>
+            <h3>Media Albums</h3>
+            <p>Photos & Videos Collection</p>
+            <div class="play-button">
+              <ion-icon name="play"></ion-icon>
+              Browse
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Media Albums Section -->
-  <div class="game-section">
-    <div class="section-header-text">
-      <h2>📸 Media Albums</h2>
-      <p>Photos and videos collection</p>
-    </div>
+  <!-- Bottom Row: Brain Games Centered -->
+  <div class="game-section bottom-row-section">
+    <div class="centered-container">
+      <div class="section-header-text">
 
-    <div class="media-albums-button-container">
-      <div class="media-albums-card" routerLink="/media-albums">
-        <div class="card-glow"></div>
-        <div class="media-albums-icon">📸</div>
-        <h3>Media Albums</h3>
-        <p>Photos & Videos Collection</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          Browse
-        </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Brain Games Section -->
-  <div class="game-section">
-    <div class="section-header-text">
-      <h2>🎮 Brain Games</h2>
-      <p>Fun cognitive exercises</p>
-    </div>
-
-    <div class="brain-games-button-container">
-      <div class="brain-games-card" routerLink="/brain-games">
-        <div class="card-glow"></div>
-        <div class="brain-games-icon">🎮</div>
-        <h3>Brain Games</h3>
-        <p>Fun Cognitive Exercises</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          Play
+      <div class="brain-games-button-container">
+        <div class="brain-games-card" routerLink="/brain-games">
+          <div class="card-glow"></div>
+          <div class="brain-games-icon">🎮</div>
+          <h3>Brain Games</h3>
+          <p>Fun Cognitive Exercises</p>
+          <div class="play-button">
+            <ion-icon name="play"></ion-icon>
+            Play
+          </div>
         </div>
       </div>
     </div>

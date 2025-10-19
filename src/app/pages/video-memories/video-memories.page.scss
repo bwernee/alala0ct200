@@ -2,39 +2,92 @@
 
 /* ===== Header ===== */
 .app-header ion-toolbar {
-  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --background: #000;
   --color: #fff;
   --min-height: 64px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
 }
-.app-title { font-weight: 900; font-size: 20px; letter-spacing: .5px; }
+.app-title { 
+  font-weight: 900; 
+  font-size: 20px; 
+  letter-spacing: .5px; 
+  color: #fff;
+}
 .icon-btn { --background: transparent; color: #fff; margin-left: 4px; }
 .icon-btn ion-icon { font-size: 22px; }
 
+/* ===== Main Page Header ===== */
+.main-header {
+  text-align: center;
+  padding: 20px 16px 30px;
+  margin-bottom: 20px;
+}
+
+.main-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: #000;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.title-icon {
+  font-size: 28px;
+  color: #ff6b9d;
+}
+
+.title-sparkle {
+  font-size: 24px;
+  color: #ffd93d;
+}
+
+.main-subtitle {
+  font-size: 16px;
+  color: #666;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* ===== Detail Modal Header Buttons ===== */
+.header-back-button {
+  color: #6c757d;
+  --color: #6c757d;
+}
+
+.header-back-button:hover {
+  --background: rgba(108, 117, 125, 0.1);
+}
+
+.header-edit-button {
+  color: #007bff;
+  --color: #007bff;
+}
+
+.header-edit-button:hover {
+  --background: rgba(0, 123, 255, 0.1);
+}
+
+.header-delete-button {
+  color: #dc3545;
+  --color: #dc3545;
+}
+
+.header-delete-button:hover {
+  --background: rgba(220, 53, 69, 0.1);
+}
+
 /* ===== Background ===== */
 .game-home-screen {
-  --ion-background-color: transparent;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  --ion-background-color: #fff;
+  background: #fff;
   font-family: 'Nunito', sans-serif;
   min-height: 100%;
   overflow: hidden;
   position: relative;
-
-  &::before {
-    content: '';
-    position: absolute; top: -50%; left: -50%;
-    width: 200%; height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
-    background-size: 50px 50px;
-    z-index: -2; pointer-events: none;
-  }
-  &::after {
-    content: '';
-    position: fixed; inset: 0;
-    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
-    z-index: -1; pointer-events: none;
-  }
 }
 .floating-elements, .floating-circles { opacity: .12; }
 .floating-elements {
@@ -55,93 +108,81 @@
 
 /* ===== Gallery Grid Layout ===== */
 .gallery-container {
-  padding: 20px 10px;
-  max-width: 1200px;
-  margin: 0 auto;
+  padding: 0 !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  width: 100% !important;
 }
 
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-  padding: 0 10px;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 1px !important;
+  padding: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
 }
 
 .gallery-item {
+  border-radius: 0 !important;
+  background: transparent;
+  aspect-ratio: 1 !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border-radius: 16px;
-  overflow: hidden;
-  background: rgba(255,255,255,0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.2);
+  transition: transform 0.2s ease;
 }
 
 .gallery-item:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  transform: scale(0.98);
 }
 
 .gallery-video-container {
   position: relative;
-  width: 100%;
-  height: 200px;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 1 !important;
   overflow: hidden;
 }
 
 .gallery-video {
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  height: 100% !important;
   object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.gallery-item:hover .gallery-video {
-  transform: scale(1.05);
+  display: block !important;
 }
 
 .gallery-overlay {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(transparent, rgba(0,0,0,0.8));
-  padding: 12px;
-  color: white;
-}
-
-.gallery-label {
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 4px;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-}
-
-.gallery-date {
-  font-size: 12px;
-  opacity: 0.9;
-}
-
-.gallery-play-button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0,0,0,0.6);
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
+  bottom: 0;
+  background: rgba(0,0,0,0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 20px;
-  transition: all 0.2s ease;
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
-.gallery-item:hover .gallery-play-button {
-  background: rgba(0,0,0,0.8);
-  transform: translate(-50%, -50%) scale(1.1);
+.gallery-item:hover .gallery-overlay {
+  opacity: 1;
+}
+
+.gallery-play-button {
+  background: rgba(255,255,255,0.9);
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+  font-size: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
 /* ===== Detail Modal ===== */
@@ -180,20 +221,32 @@
 }
 
 .detail-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
 }
 
 .detail-controls ion-button {
-  margin-bottom: 12px;
+  --border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0;
 }
 
 .video-timeline {
-  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .video-timeline ion-range {
   --bar-background: rgba(0,0,0,0.2);
-  --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+  --bar-background-active: linear-gradient(90deg, #8b9dc3, #9bb5d1);
   --knob-background: #ffffff;
   --knob-size: 20px;
   --bar-height: 8px;
@@ -271,9 +324,9 @@
   width: 100%; max-width: 420px;
   box-shadow: 0 20px 60px rgba(0,0,0,.25);
 }
-.empty-icon { font-size: 72px; margin-bottom: 12px; color: #764ba2; }
-.empty-state h2 { margin: 0 0 10px; color: #1f2937; font-weight: 900; }
-.empty-message { margin: 6px 0 18px; color: #4b5563; }
+.empty-icon { font-size: 72px; margin-bottom: 12px; color: #8b9dc3; }
+.empty-state h2 { margin: 0 0 10px; color: #000; font-weight: 900; }
+.empty-message { margin: 6px 0 18px; color: #666; }
 
 /* ===== Reels (vertical) ===== */
 .reels-container {
@@ -359,6 +412,21 @@
   -webkit-line-clamp: unset;
   max-height: calc(1.25em * 6); /* show up to 6 lines */
 }
+/* Responsive Grid Layout */
+@media (max-width: 768px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gallery-grid {
+    grid-template-columns: 1fr !important;
+    gap: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reel-title { transition: none; }
 }

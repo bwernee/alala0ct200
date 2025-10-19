@@ -45,7 +45,8 @@ interface UnifiedCard {
   createdAt?: number;
   // distinguish origin so we can delete/update correctly
   origin: { kind: 'builtin'; key: 'peopleCards' | 'placesCards' | 'objectsCards' }
-        | { kind: 'custom'; customId: string };
+        | { kind: 'custom'; customId: string }
+        | { kind: 'firebase'; id: string };
 }
 
 const CATEGORIES_KEY = 'alala_custom_categories_v1';
@@ -149,7 +150,8 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
   }
 
   private readBuiltin(key: 'peopleCards' | 'placesCards' | 'objectsCards', cat: BuiltinCategory): UnifiedCard[] {
-    const uid = localStorage.getItem('userId') || 'anon';
+    const user = this.firebaseService.getCurrentUser();
+    const uid = user ? user.uid : 'anon';
     const scopedKey = `${key}_${uid}`;
     const raw = localStorage.getItem(scopedKey);
     console.log(`📸 readBuiltin(${key}): scopedKey=${scopedKey}, raw=${raw ? 'exists' : 'null'}`);
@@ -284,7 +286,7 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
           const image = (fc.src || fc.image || '').toString();
           const audio = (fc.audio || undefined) as string | undefined;
           const createdAt = typeof fc.createdAt === 'number' ? fc.createdAt : Date.now();
-          const origin: any = { kind: 'builtin', key: 'peopleCards' };
+          const origin: any = { kind: 'firebase', id: fc.id || id };
           return { id, label, image, audio, category: (fc.category || 'custom') as any, createdAt, origin } as UnifiedCard;
         }).filter(c => !!c.image && !!c.label)
         .filter(c => { const key = `${c.label.toLowerCase()}::${c.image}`; if (seen.has(key)) return false; seen.add(key); return true; });
@@ -321,7 +323,8 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
 
   private cacheCardsLocally(cards: UnifiedCard[]) {
     try {
-      const uid = localStorage.getItem('userId') || 'anon';
+      const user = this.firebaseService.getCurrentUser();
+      const uid = user ? user.uid : 'anon';
       const cacheKey = `photoMemoriesCache_${uid}`;
       localStorage.setItem(cacheKey, JSON.stringify(cards));
     } catch (e) {
@@ -467,23 +470,70 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
 
   private async performDeleteCard(card: UnifiedCard) {
     try {
-      // Prefer Firebase deletion using flashcard document id
-      try { await (this as any).firebaseService?.deleteFlashcard(card.id); } catch {}
+      // Delete from Firebase using the card ID and category (same as People page)
+      if (card.id) {
+        await this.firebaseService.deleteFlashcard(card.id, card.category || 'people');
+        console.log('✅ Flashcard deleted from Firebase:', card.id);
+      }
 
-      // Update in-memory list
+      // Also delete from all local storage locations (People, Places, Objects)
+      const user = this.firebaseService.getCurrentUser();
+      const uid = user ? user.uid : 'anon';
+      
+      const storageKeys = [
+        `peopleCards_${uid}`,
+        `placesCards_${uid}`,
+        `objectsCards_${uid}`
+      ];
+
+      for (const storageKey of storageKeys) {
+        try {
+          const stored = localStorage.getItem(storageKey);
+          if (stored) {
+            const cards = JSON.parse(stored);
+            const updatedCards = cards.filter((c: any) => c.id !== card.id);
+            if (updatedCards.length !== cards.length) {
+              localStorage.setItem(storageKey, JSON.stringify(updatedCards));
+              console.log(`✅ Card removed from ${storageKey}`);
+            }
+          }
+        } catch (e) {
+          console.warn(`⚠️ Failed to clean ${storageKey}:`, e);
+        }
+      }
+
+      // Update local state (same pattern as People page)
       const cardIndex = this.cards.findIndex(c => c.id === card.id);
       if (cardIndex >= 0) {
         this.cards.splice(cardIndex, 1);
+        console.log('✅ Card removed from local array');
       }
+
+      // Update cache
+      this.cacheCardsLocally(this.cards);
 
       // Close detail view if this was the selected card
       if (this.selectedCard && this.selectedCard.id === card.id) {
         this.closeDetailView();
       }
 
-      await this.toast('Memory deleted', 'success');
-    } catch {
-      await this.toast('Delete failed', 'danger');
+      // Trigger change detection
+      this.cdr.detectChanges();
+
+      // Notify other pages that a card was deleted
+      window.dispatchEvent(new CustomEvent('card-deleted', { 
+        detail: { cardId: card.id, category: card.category } 
+      }));
+
+      await this.toast('Photo memory and flashcard deleted', 'success');
+    } catch (err) {
+      console.error('Failed to delete card:', err);
+      const errorAlert = await this.alertCtrl.create({
+        header: 'Error',
+        message: 'Failed to delete photo memory. Please try again.',
+        buttons: ['OK']
+      });
+      await errorAlert.present();
     }
   }
 

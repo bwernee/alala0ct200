@@ -94,7 +94,8 @@ export class PlacesPage implements OnInit, OnDestroy {
 
   // ===== Data IO (Places only) =====
   private storageKey(): string {
-    const uid = localStorage.getItem('userId') || 'anon';
+    const user = this.firebaseService.getCurrentUser();
+    const uid = user ? user.uid : 'anon';
     return `placesCards_${uid}`;
   }
   private getCards(): PlaceCard[] {
@@ -265,36 +266,57 @@ export class PlacesPage implements OnInit, OnDestroy {
   // ===== Add / Delete =====
 
   async deleteCurrentCard() {
-  if (!this.currentCard) return;
+    if (!this.currentCard) return;
 
-  const alert = await this.alertCtrl.create({
-    header: 'Delete Place',
-    message: `Remove “${this.currentCard.label || 'this place'}”?`,
-    buttons: [
-      { text: 'Cancel', role: 'cancel' },
-      {
-        text: 'Delete',
-        role: 'destructive',
-        handler: () => {
-          const idx = this.currentIndex;
-          const list = this.getCards();
-          list.splice(idx, 1);
-          this.saveCards(list);
-          this.placeCards = list;
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Place',
+      message: `Remove "${this.currentCard.label || 'this place'}"?`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              // Delete from Firebase using the card ID and category
+              if (this.currentCard?.id) {
+                await this.firebaseService.deleteFlashcard(this.currentCard.id, 'places');
+              }
 
-          if (this.placeCards.length > 0) {
-            this.setCard(Math.min(idx, this.placeCards.length - 1));
-          } else {
-            this.currentCard = null;
-            this.stopAudio();
+              // Update local state
+              const idx = this.currentIndex;
+              const list = this.getCards();
+              list.splice(idx, 1);
+              this.saveCards(list);
+              this.placeCards = list;
+
+              if (this.placeCards.length > 0) {
+                this.setCard(Math.min(idx, this.placeCards.length - 1));
+              } else {
+                this.currentCard = null;
+                this.stopAudio();
+              }
+
+              // Notify other pages that a card was deleted
+              window.dispatchEvent(new CustomEvent('card-deleted', { 
+                detail: { cardId: this.currentCard?.id, category: 'places' } 
+              }));
+            } catch (err) {
+              console.error('Failed to delete card:', err);
+              const errorAlert = await this.alertCtrl.create({
+                header: 'Error',
+                message: 'Failed to delete place. Please try again.',
+                buttons: ['OK']
+              });
+              await errorAlert.present();
+            }
           }
         }
-      }
-    ]
-  });
+      ]
+    });
 
-  await alert.present();
-}
+    await alert.present();
+  }
 
   async editCurrentCard() {
     if (!this.currentCard) return;

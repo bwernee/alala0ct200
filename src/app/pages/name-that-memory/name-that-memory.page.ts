@@ -20,6 +20,8 @@ interface GameCard {
   id?: string;
   label: string;
   image: string;
+  audio?: string | null;
+  duration?: number;
   category: Category;
 }
 
@@ -120,6 +122,11 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
     this.attachFirebaseFlashcards();
     this.primeFromFirebaseOnce();
     this.openCategoryPicker(); // force a category choice before playing
+    
+    // Listen for card deletions from other pages to refresh counts
+    window.addEventListener('card-deleted', () => {
+      this.computeCounts();
+    });
   }
 
   ionViewWillEnter() {
@@ -131,6 +138,8 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.stopCategoriesWatcher();
     try { this.flashcardsUnsub?.(); } catch {}
+    // Clean up event listener
+    window.removeEventListener('card-deleted', () => {});
   }
 
   /* ===== Header helpers ===== */
@@ -270,6 +279,8 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
           id: r.id,
           label: (r.label || 'Untitled').toString().trim(),
           image: (r.src || '').toString().trim(),
+          audio: (r as any).audio || null,
+          duration: (r as any).duration || 0,
           category: (cat.name || 'custom').toString().trim().toLowerCase()
         }));
     }
@@ -289,6 +300,8 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
             id: c.id,
             label: (c.label || '').toString().trim(),
             image: (c.image || c.src || '').toString().trim(),
+            audio: c.audio || null,
+            duration: c.duration || 0,
             category: (c.category || '').toString().trim().toLowerCase() as Category
           }))
           .filter(c => !!c.label && !!c.image)
@@ -368,7 +381,9 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
   private normalizeCard(r: RawCard, category: Category): GameCard {
     const label = (r.label || r.name || '').toString().trim();
     const image = (r.image ?? r.photoUrl ?? r.photo ?? r.imagePath ?? '').toString();
-    return { id: r.id, label, image, category };
+    const audio = (r as any).audio || null;
+    const duration = (r as any).duration || 0;
+    return { id: r.id, label, image, audio, duration, category };
   }
 
   /* ======== Custom category helpers ======== */
@@ -500,7 +515,7 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
     }
   }
 
-  private async endGame() {
+  async endGame() {
     // Calculate total time in seconds
     const totalTimeSeconds = this.gameStartTime > 0 ? Math.round((Date.now() - this.gameStartTime) / 1000) : 0;
 
@@ -551,6 +566,10 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
   playAgain() {
     // Keep the same category and restart
     this.setupNewRun();
+  }
+
+  goBack() {
+    this.router.navigate(['/home']);
   }
 
   /* --------- Progress helpers --------- */
@@ -676,7 +695,8 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
 
   private cacheGameCardsLocally(cards: GameCard[]) {
     try {
-      const uid = localStorage.getItem('userId') || 'anon';
+      const user = this.firebaseService.getCurrentUser();
+      const uid = user ? user.uid : 'anon';
       const cacheKey = `nameThatMemoryCache_${uid}`;
       localStorage.setItem(cacheKey, JSON.stringify(cards));
     } catch (e) {

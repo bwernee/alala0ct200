@@ -741,6 +741,34 @@ export class FirebaseService {
     try { window.dispatchEvent(new CustomEvent('flashcard-deleted', { detail: { cardId } })); } catch {}
   }
 
+  async deleteFlashcardsByCategory(categoryName: string): Promise<void> {
+    const user = this.getCurrentUser();
+    if (!user) throw new Error('User not authenticated');
+
+    try {
+      // Query all flashcards in the category
+      const cardsRef = collection(this.firestore, 'users', user.uid, 'userFlashcards', categoryName, 'cards');
+      const cardsSnapshot = await getDocs(cardsRef);
+      
+      // Delete all flashcards in the category
+      const batch = writeBatch(this.firestore);
+      cardsSnapshot.forEach((doc) => {
+        batch.delete(doc.ref);
+      });
+      
+      await batch.commit();
+      console.log(`✅ Deleted ${cardsSnapshot.size} flashcards from category: ${categoryName}`);
+      
+      // Notify UI to refresh cross-views
+      try { 
+        window.dispatchEvent(new CustomEvent('category-deleted', { detail: { categoryName } })); 
+      } catch {}
+    } catch (error) {
+      console.error('Failed to delete flashcards by category:', error);
+      throw error;
+    }
+  }
+
   async saveUserProgress(progressData: Partial<UserProgress>): Promise<void> {
     const user = this.getCurrentUser();
     if (!user) throw new Error('User not authenticated');

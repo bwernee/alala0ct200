@@ -1,17 +1,32 @@
-<ion-header>
-  <ion-toolbar color="transparent">
+<ion-header class="app-header">
+  <ion-toolbar>
+    <!-- Back button (left) -->
     <ion-buttons slot="start">
-      <ion-button fill="clear" color="light" (click)="goBack()">
-        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title color="light" class="header-title">Media Albums</ion-title>
+
+    <!-- Title (center) -->
+    <ion-title class="app-title">Media Albums</ion-title>
+
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="media-albums-screen" fullscreen>
-  <div class="header-spacer"></div>
-  
+<ion-content class="game-home-screen" [fullscreen]="true">
+  <!-- Floating decor -->
+  <div class="floating-elements">
+    <div class="floating-emoji emoji-1">📸</div>
+    <div class="floating-emoji emoji-2">🎬</div>
+    <div class="floating-emoji emoji-3">✨</div>
+    <div class="floating-emoji emoji-4">🌟</div>
+  </div>
+  <div class="floating-circles">
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+  </div>
+
   <!-- Media Albums Section -->
   <div class="game-section">
     <div class="section-header-text">
@@ -42,13 +57,5 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Floating decorative elements -->
-  <div class="floating-elements">
-    <div class="floating-emoji emoji-1">🌟</div>
-    <div class="floating-emoji emoji-2">💫</div>
-    <div class="floating-emoji emoji-3">✨</div>
-    <div class="floating-emoji emoji-4">🎈</div>
   </div>
 </ion-content>

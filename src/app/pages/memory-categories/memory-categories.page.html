@@ -1,11 +1,26 @@
-<ion-header>
-  <ion-toolbar color="transparent">
+<ion-header class="app-header">
+  <ion-toolbar>
+    <!-- Back button (left) -->
     <ion-buttons slot="start">
-      <ion-button fill="clear" color="light" (click)="goBack()">
-        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title color="light" class="header-title">Memory Categories</ion-title>
+
+    <!-- Title (center) -->
+    <ion-title class="app-title">Memory Categories</ion-title>
+
+    <!-- Add button (right, hidden in Patient Mode) -->
+    <ion-buttons slot="end">
+      <ion-button
+        class="icon-btn add-btn"
+        fill="clear"
+        *ngIf="!isPatientMode"
+        (click)="onAddCategory()"
+      >
+        <ion-icon name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

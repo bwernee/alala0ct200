@@ -644,7 +644,8 @@ export class AddFlashcardPage implements OnInit {
         if (this.activeTarget === 'builtin') {
           const storageKey = `${this.category}Cards` as const;
           // Scope to user
-          const uid = localStorage.getItem('userId') || 'anon';
+          const user = this.firebaseService.getCurrentUser();
+          const uid = user ? user.uid : 'anon';
           const scopedKey = `${storageKey}_${uid}`;
           let existing = this.safeGetArray<BuiltinCard>(scopedKey);
           existing = await this.normalizeMedia(existing);
@@ -695,13 +696,14 @@ export class AddFlashcardPage implements OnInit {
 
           // Save to Firebase structured userFlashcards/custom-category
           try {
+            const customCategory = this.customCategories.find(c => c.id === targetId);
             await this.firebaseService.createFlashcard({
               type: 'photo',
               label: this.name,
               src: imageSrc!,
               audio: audioSrc || null,
               duration: this.audio ? this.audioDuration : 0,
-              category: 'custom-category',
+              category: customCategory?.name || 'custom-category',
               categoryId: targetId
             } as any);
             console.log('✅ Custom flashcard saved to Firebase userFlashcards');

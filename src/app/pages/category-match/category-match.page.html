@@ -1,6 +1,15 @@
 <ion-header class="app-header">
   <ion-toolbar>
+    <!-- Back button (left) -->
+    <ion-buttons slot="start">
+      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <!-- Title (center) -->
     <ion-title class="app-title">Category Match</ion-title>
+
   </ion-toolbar>
 </ion-header>
 
@@ -56,6 +65,7 @@
             <img [src]="imgSrc(currentCard)" [alt]="currentCard.label || 'Flashcard image'" />
           </div>
         </div>
+        
         <div class="question-text">
           <h2 class="prompt-text">Which category is this?</h2>
         </div>
@@ -83,6 +93,17 @@
           <div class="skip-content">
             <ion-icon name="play-skip-forward-outline" class="skip-icon" aria-hidden="true"></ion-icon>
             <span class="skip-text">Skip Card</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="option-button end-card"
+          (click)="endGame()"
+          aria-label="End game and record score">
+          <div class="end-content">
+            <ion-icon name="stop-outline" class="end-icon" aria-hidden="true"></ion-icon>
+            <span class="end-text">END</span>
           </div>
         </button>
       </div>
